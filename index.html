@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7fd">
+  <meta name="description" content="محاكي مريض افتراضي لطلاب التمريض، نموذج تدريبي تفاعلي من مشروع كلية التمريض بجامعة المنيا.">
+  <title>محاكي مريض افتراضي لطلاب التمريض</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./cases.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-copy="skip">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span><strong data-copy="brand">محاكي المريض</strong><small data-copy="faculty">كلية التمريض · جامعة المنيا</small></span>
+      </a>
+      <nav class="site-nav" aria-label="التنقل الرئيسي" data-label="navigation">
+        <a href="#cases" data-copy="library">السيناريوهات</a>
+        <a class="nav-about" href="#about" data-copy="about">عن المشروع</a>
+      </nav>
+      <button type="button" id="language" class="language" lang="en">English</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="home-view">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="shell hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow" data-copy="eyebrow">مختبر التدريب الإكلينيكي</p>
+            <h1 id="hero-title"><span data-copy="titleFirst">محاكي مريض افتراضي</span> <em data-copy="titleSecond">لطلاب التمريض</em></h1>
+            <p class="hero-description" data-copy="intro">اقرأ ملف المريض وراقب علاماته الحيوية. اتخذ القرار التمريضي، وشاهد كيف تتغير الحالة، ثم راجع أداءك خطوة بخطوة.</p>
+            <div class="hero-actions">
+              <a class="button primary arrow" href="#case/breathing" data-copy="tryFirst">جرّب حالة ضيق التنفس</a>
+              <a class="text-link" href="#cases" data-copy="browseAll">كل السيناريوهات</a>
+            </div>
+          </div>
+          <div id="hero-monitor" class="hero-monitor"></div>
+        </div>
+      </section>
+      <section class="shell library" id="cases" aria-labelledby="library-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" data-copy="training">التدريب التفاعلي</p>
+            <h2 id="library-title" tabindex="-1" data-copy="choose">اختر سيناريو التدريب</h2>
+          </div>
+          <p class="library-summary" id="library-summary" aria-live="polite"></p>
+        </div>
+        <div class="filters" id="filters" role="group" data-label="filterLabel" aria-label="تصفية السيناريوهات"></div>
+        <div class="case-grid" id="case-list"></div>
+        <noscript><p>فعّل JavaScript لعرض السيناريوهات وتشغيل المحاكاة.</p></noscript>
+      </section>
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="shell about-inner">
+          <div>
+            <p class="eyebrow" data-copy="about">عن المشروع</p>
+            <h2 id="about-title" tabindex="-1" data-copy="proposal">منظومة التوأم الرقمي لتطوير التعليم والتدريب الإكلينيكي بكلية التمريض</h2>
+            <p data-copy="aboutBody">هذا الموقع هو النموذج الأولي التدريبي للمشروع. الحالات وقراءات الشاشة افتراضية، وتُستخدم للتعلّم تحت إشراف مدرّسي التمريض.</p>
+            <p class="credit" data-copy="credit">إعداد أحمد ضاحي خلف أحمد · كلية التمريض، جامعة المنيا</p>
+          </div>
+          <details class="references">
+            <summary data-copy="references">المراجع التعليمية</summary>
+            <ul id="references"></ul>
+          </details>
+        </div>
+      </section>
+    </div>
+    <section id="simulation" class="shell simulation" aria-labelledby="session-title" hidden></section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span data-copy="brand">محاكي المريض</span>
+      <span data-copy="disclaimer">محاكاة تعليمية. اتبع بروتوكول المنشأة وإشراف المدرّب في التدريب السريري.</span>
+    </div>
+  </footer>
+</body>
+</html>
