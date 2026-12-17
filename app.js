@@ -6,7 +6,7 @@ const copy = {
     faculty: "كلية التمريض · جامعة المنيا", library: "السيناريوهات", about: "عن المشروع",
     eyebrow: "مختبر التدريب الإكلينيكي", titleFirst: "محاكي مريض افتراضي", titleSecond: "لطلاب التمريض",
     intro: "اقرأ ملف المريض وراقب علاماته الحيوية. اتخذ القرار التمريضي، وشاهد كيف تتغير الحالة، ثم راجع أداءك خطوة بخطوة.",
-    tryFirst: "جرّب حالة ضيق التنفس", browseAll: "كل السيناريوهات", training: "التدريب التفاعلي",
+    tryRoom: "ادخل غرفة المحاكاة", browseAll: "كل السيناريوهات", training: "التدريب التفاعلي",
     choose: "اختر سيناريو التدريب", filterLabel: "تصفية السيناريوهات",
     proposal: "منظومة التوأم الرقمي لتطوير التعليم والتدريب الإكلينيكي بكلية التمريض",
     aboutBody: "هذا الموقع هو النموذج الأولي التدريبي للمشروع. الحالات وقراءات الشاشة افتراضية، وتُستخدم للتعلّم تحت إشراف مدرّسي التمريض.",
@@ -32,7 +32,7 @@ const copy = {
     faculty: "Faculty of Nursing · Minia University", library: "Scenarios", about: "About",
     eyebrow: "Clinical training lab", titleFirst: "Virtual Patient Simulator", titleSecond: "for Nursing Students",
     intro: "Read the patient file and monitor their vitals. Make a nursing decision, see how the case develops, and review each step of your attempt.",
-    tryFirst: "Try acute breathlessness", browseAll: "Browse all scenarios", training: "Interactive training",
+    tryRoom: "Enter the simulation room", browseAll: "Browse all scenarios", training: "Interactive training",
     choose: "Choose a training scenario", filterLabel: "Filter scenarios",
     proposal: "Digital Twin System for Clinical Education and Training in the Faculty of Nursing",
     aboutBody: "This site is the project's training prototype. The patient cases and readings are fictional and designed for learning under nursing faculty supervision.",
@@ -108,7 +108,9 @@ function startLanguage() {
   select("#hero-monitor").innerHTML = monitorMarkup(cases[0].vitals, true);
   select("#references").innerHTML = sourceLinks(Object.keys(sources));
   renderLibrary();
-  if (session) {
+  if (room.active) {
+    room.render();
+  } else if (session) {
     renderSession();
   } else {
     drawMonitor(select("#hero-monitor"), cases[0].vitals);
@@ -139,7 +141,7 @@ function renderLibrary() {
       <h3>${local(item.title)}</h3>
       <p>${local(item.intro)}</p>
       <div class="card-bottom">
-        <a class="text-link arrow" href="#case/${item.id}" aria-label="${t("startCase")} · ${local(item.title)}">${t("startCase")}</a>
+        <a class="text-link arrow" href="${item.id === "sepsis" ? "#room" : `#case/${item.id}`}" aria-label="${t("startCase")} · ${local(item.title)}">${t("startCase")}</a>
         ${completed.has(item.id) ? `<span class="done">${t("done")}</span>` : ""}
       </div>
     </article>
@@ -179,21 +181,24 @@ function monitorMarkup(vitals, preview = false) {
     </div>`;
 }
 
-function trace(canvas, period, color, point) {
+function trace(canvas, period, color, point, offset) {
   const { width, height } = canvas.getBoundingClientRect();
   if (!width || !height) return;
   const scale = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  const pixelWidth = Math.round(width * scale);
+  const pixelHeight = Math.round(height * scale);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
   const context = canvas.getContext("2d");
   if (!context) return;
-  context.scale(scale, scale);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  context.clearRect(0, 0, width, height);
   context.strokeStyle = color;
   context.lineWidth = 1.6;
   context.lineJoin = "round";
   context.beginPath();
   for (let x = 0; x <= width; x += 1) {
-    const y = height * point(((x + 9) % period) / period);
+    const y = height * point(((x + 9 + offset) % period) / period);
     if (x === 0) context.moveTo(x, y);
     else context.lineTo(x, y);
   }
@@ -202,7 +207,7 @@ function trace(canvas, period, color, point) {
 
 const ecgPoints = [[0, .65], [.09, .65], [.15, .55], [.21, .65], [.28, .65], [.33, .75], [.37, .11], [.42, .93], [.49, .65], [.62, .65], [.69, .49], [.76, .47], [.87, .65], [1, .65]];
 
-function drawMonitor(container, vitals) {
+function drawMonitor(container, vitals, offset = 0) {
   const ecg = container.querySelector(".ecg");
   const pleth = container.querySelector(".pleth");
   if (!ecg || !pleth) return;
@@ -212,9 +217,10 @@ function drawMonitor(container, vitals) {
     const [x1, y1] = ecgPoints[right - 1];
     const [x2, y2] = ecgPoints[right];
     return y1 + (y2 - y1) * (phase - x1) / (x2 - x1);
-  });
+  }, offset);
   trace(pleth, period, "#98a8ff", phase =>
     .79 - .59 * Math.exp(-Math.pow((phase - .29) / .15, 2)) - .19 * Math.exp(-Math.pow((phase - .58) / .16, 2)),
+    offset,
   );
 }
 
@@ -396,6 +402,15 @@ function renderSession(focus = false) {
 
 function route() {
   const hash = window.location.hash;
+  if (hash === "#room") {
+    stopClock();
+    session = null;
+    home.hidden = true;
+    simulation.hidden = false;
+    room.enter();
+    return;
+  }
+  room.leave();
   const item = hash.startsWith("#case/") && cases.find(entry => hash === `#case/${entry.id}`);
   if (item) {
     if (session?.item.id !== item.id) {
@@ -439,6 +454,7 @@ select("#filters").addEventListener("click", event => {
 });
 
 simulation.addEventListener("click", event => {
+  if (room.active) return room.handle(event);
   const option = event.target.closest("[data-answer]");
   if (option) return answer(Number(option.dataset.answer));
 
@@ -468,7 +484,8 @@ select(".skip").addEventListener("click", event => {
   select("#main").focus();
 });
 window.addEventListener("resize", () => {
-  if (session) drawMonitor(simulation, session.vitals);
+  if (room.active) room.draw();
+  else if (session) drawMonitor(simulation, session.vitals);
   else drawMonitor(select("#hero-monitor"), cases[0].vitals);
 });
 
